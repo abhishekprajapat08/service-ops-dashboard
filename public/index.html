@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Review traffic, reliability, and recorded spend for eight services.">
+  <title>Overview | Service Ops</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f5146'/%3E%3Cpath d='M6 17h5l3-7 4 12 3-5h5' fill='none' stroke='white' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" type="module"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="shell mast-inner">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 12h5l3-7 4 14 3-7h5"/></svg></span> Service Ops</div>
+      <div class="snapshot"><span class="snapshot-dot"></span> Dataset snapshot</div>
+    </div>
+  </header>
+  <main class="shell">
+    <section class="heading">
+      <div>
+        <div class="eyebrow">OPERATIONS OVERVIEW</div>
+        <h1>Service health</h1>
+        <p>Review traffic, reliability, and spend across your services.</p>
+      </div>
+      <p class="data-range" id="dataset-range"></p>
+    </section>
+    <form class="filters" aria-label="Dashboard filters" id="filters">
+      <label class="service-field">Service<select id="service" name="service"><option value="">All services</option></select></label>
+      <label>From<input id="from" name="from" type="date" required></label>
+      <label>Through<input id="to" name="to" type="date" required></label>
+      <button class="apply" type="submit">Apply filters</button>
+      <button class="reset" id="reset" type="button">Reset</button>
+    </form>
+    <p id="status" class="status" role="status">Loading usage data…</p>
+    <div id="dashboard" hidden>
+      <section class="metrics" aria-label="Key metrics">
+        <article class="metric">
+          <div class="metric-title"><h2>Total requests</h2><span class="metric-icon traffic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7h15m-4-4 4 4-4 4m7 6H6m4-4-4 4 4 4"/></svg></span></div>
+          <strong id="requests"></strong><p id="request-detail"></p>
+        </article>
+        <article class="metric">
+          <div class="metric-title"><h2>Error rate</h2><span class="metric-icon reliability" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 8v5m0 3h.01M10.3 3.9 2.9 17a2 2 0 0 0 1.7 3h14.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></span></div>
+          <strong id="rate"></strong><p id="error-detail"></p>
+        </article>
+        <article class="metric">
+          <div class="metric-title"><h2>Recorded spend</h2><span class="metric-icon spend" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2v20m5-16H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span></div>
+          <strong id="cost"></strong><p id="cost-detail"></p>
+        </article>
+      </section>
+      <section class="review" aria-label="Reliability review">
+        <article class="panel trend">
+          <div class="panel-head">
+            <div><h2>Daily error rate</h2><p>Errors as a share of reported requests</p></div>
+            <span class="legend"><i></i> Error rate</span>
+          </div>
+          <div id="chart" class="chart"></div>
+          <p class="chart-note" id="chart-note"></p>
+        </article>
+        <aside class="panel attention">
+          <div class="attention-label"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 7-8m-5 0h5v5"/></svg></span><h2>Needs attention</h2></div>
+          <h3 id="alert-name"></h3>
+          <p id="alert-text"></p>
+          <div class="comparison" id="comparison" hidden>
+            <div><span id="previous-period"></span><strong id="previous-rate"></strong></div>
+            <div><span id="recent-period"></span><strong id="recent-rate"></strong></div>
+          </div>
+          <button class="review-button" type="button" id="review-service" hidden>Filter to this service</button>
+          <p class="criteria">Flags increases of at least 0.25 percentage points across two complete 7-day windows.</p>
+        </aside>
+      </section>
+      <section class="panel services" aria-labelledby="table-heading">
+        <div class="panel-head table-head">
+          <div><h2 id="table-heading">Service breakdown</h2><p id="table-caption"></p></div>
+          <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input id="search" type="search" aria-label="Search services and regions" placeholder="Search services"></label>
+        </div>
+        <div class="table-scroll" tabindex="0" role="region" aria-labelledby="table-heading">
+          <table><thead><tr><th scope="col">Service</th><th scope="col">Requests</th><th scope="col">Error rate</th><th scope="col">7-day change</th><th scope="col">Median p95</th><th scope="col">Recorded spend</th><th scope="col">Coverage</th></tr></thead><tbody id="rows"></tbody></table>
+        </div>
+      </section>
+      <details class="quality">
+        <summary>Data quality <span id="coverage"></span></summary>
+        <p id="quality-note"></p>
+      </details>
+    </div>
+  </main>
+  <footer class="shell footer"><span>Service Ops</span><span>Service usage dataset · USD</span></footer>
+</body>
+</html>
